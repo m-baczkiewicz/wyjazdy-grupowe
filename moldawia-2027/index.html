@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mołdawia 2027 — plan wyjazdu</title>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--card2:#273449;--text:#f1f5f9;--muted:#94a3b8;--accent:#f59e0b;--green:#22c55e;--red:#ef4444;--blue:#38bdf8;--border:#334155}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45}
+.wrap{max-width:880px;margin:0 auto;padding:16px 14px 48px}
+header{padding:26px 0 8px}h1{margin:0 0 6px;font-size:1.9rem}h2{margin:30px 0 12px;font-size:1.25rem}
+.sub{color:var(--muted)}.flight{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.pill{background:var(--card);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:.92rem}
+.notice{background:#422006;border:1px solid #92400e;color:#fde68a;border-radius:12px;padding:12px 14px;font-size:.92rem;margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px;text-align:center}
+.stat b{display:block;font-size:1.7rem;color:var(--accent)}.stat span{color:var(--muted);font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin:12px 0}
+select,input[type=text]{width:100%;padding:11px;border-radius:10px;border:1px solid var(--border);background:var(--card2);color:var(--text);font-size:1rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+button{cursor:pointer;border:1px solid var(--border);background:var(--card2);color:var(--text);border-radius:10px;padding:9px 16px;font-size:.95rem}
+button:hover{border-color:var(--accent)}button.on-yes{background:var(--green);color:#052e16;border-color:var(--green);font-weight:700}
+button.on-no{background:var(--red);color:#450a0a;border-color:var(--red);font-weight:700}
+button.primary{background:var(--accent);color:#451a03;border-color:var(--accent);font-weight:700}
+.person{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border)}
+.person:last-child{border-bottom:none}
+.badge{font-size:.75rem;border-radius:999px;padding:2px 9px;border:1px solid var(--border);color:var(--muted);white-space:nowrap}
+.badge.ok{color:#86efac;border-color:#166534}.badge.warn{color:#fcd34d;border-color:#92400e}.badge.info{color:#7dd3fc;border-color:#075985}
+.names{color:var(--muted);font-size:.88rem;margin-top:6px}
+.progress{height:10px;background:var(--card2);border-radius:999px;overflow:hidden;margin:10px 0}
+.progress div{height:100%;background:var(--accent);transition:width .3s}
+.small{color:var(--muted);font-size:.85rem}
+footer{margin-top:36px;color:var(--muted);font-size:.85rem;text-align:center}
+@media(max-width:560px){h1{font-size:1.5rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+<div class="small"><a href="../" style="color:var(--muted)">← Wszystkie wyjazdy</a></div>
+<h1>🇲🇩 Mołdawia 2027</h1>
+<div class="sub">25–28 lutego 2027 · Kiszyniów · deklaracje do <b>4 stycznia 2027</b></div>
+<div class="flight">
+<span class="pill">✈️ 25.02 Wrocław → Kiszyniów 15:45–18:40</span>
+<span class="pill">✈️ 28.02 Kiszyniów → Warszawa Modlin 20:45–21:40</span>
+<span class="pill">🎒 tylko mała torba</span>
+</div>
+</header>
+
+<div class="notice">⚠️ Ta strona zapisuje deklaracje <b>tylko w Twojej przeglądarce</b> (localStorage) — inni ich nie widzą. Po zaznaczeniu kliknij „Kopiuj moje deklaracje” i wklej wynik na grupę, żeby organizatorzy mogli je zebrać.</div>
+
+<div class="stats" id="stats"></div>
+
+<h2>Kim jesteś?</h2>
+<div class="card">
+<select id="who"><option value="">— wybierz siebie z listy —</option></select>
+<div id="myPanel" style="display:none">
+<p><b>Nocleg:</b></p>
+<div class="row">
+<button data-sleep="z_nami">🛏️ Śpię z ekipą</button>
+<button data-sleep="osobno">🚪 Śpię osobno</button>
+</div>
+<p><b>Wycieczki:</b></p>
+<div id="myActivities"></div>
+<div class="progress"><div id="prog" style="width:0%"></div></div>
+<div class="small" id="progText"></div>
+<div class="row" style="margin-top:12px">
+<button class="primary" id="copyBtn">📋 Kopiuj moje deklaracje</button>
+<button id="resetBtn">Wyczyść moje wybory</button>
+</div>
+<div class="small" id="copyMsg"></div>
+</div>
+</div>
+
+<h2>Wycieczki</h2>
+<div id="activities"></div>
+<div class="card">
+<div class="row">
+<input type="text" id="newActivity" placeholder="Nazwa nowej wycieczki / aktywności" style="flex:1;min-width:200px">
+<button class="primary" id="addActivity">➕ Dodaj wycieczkę</button>
+</div>
+<div class="small">Dodana wycieczka pojawi się tylko u Ciebie — zaproponuj ją też na grupie.</div>
+</div>
+
+<h2>Propozycje noclegów</h2>
+<div id="lodgings"></div>
+
+<h2>Kto jedzie</h2>
+<div class="card" id="going"></div>
+<h2>Chętni — bilet do potwierdzenia</h2>
+<div class="card" id="maybe"></div>
+<h2>Nie jadą</h2>
+<div class="card"><div class="names" id="notGoing" style="font-size:.95rem"></div></div>
+
+<footer>Tablica organizacyjna wyjazdu · dane bez kwot i dokumentów · aktualizowana przez organizatorów</footer>
+</div>
+
+<script>
+const PARTICIPANTS=[
+{id:1,name:"Michał Bączkiewicz",status:"jedzie",ticket:"grupowy",payment:"zaplacil"},
+{id:2,name:"Paula Anna Hamrol",status:"jedzie",ticket:"grupowy",payment:"zaplacil"},
+{id:3,name:"Joanna Kuźniewska",status:"jedzie",ticket:"grupowy",payment:"zaplacil"},
+{id:4,name:"Jan Mikstacki",status:"jedzie",ticket:"grupowy",payment:"zaplacil"},
+{id:5,name:"Wiktoria Braeuer",status:"jedzie",ticket:"grupowy",payment:"zaplacil"},
+{id:6,name:"Jan Joachimiak",status:"jedzie",ticket:"grupowy",payment:"zaplacil"},
+{id:7,name:"Joanna Michalska",status:"jedzie",ticket:"grupowy",payment:"zaplacil"},
+{id:8,name:"Weronika Makowiecka",status:"jedzie",ticket:"wlasny",payment:"nie_dotyczy"},
+{id:9,name:"Krzysztof Klincewicz",status:"jedzie",ticket:"wlasny",payment:"nie_dotyczy"},
+{id:10,name:"Mikołaj Graczyk",status:"chetny",ticket:"brak",payment:"nie"},
+{id:11,name:"Wojtek Jankowiak",status:"chetny",ticket:"wlasny?",payment:"nie"},
+{id:12,name:"Dominika Kaczmarek",status:"chetny",ticket:"wlasny?",payment:"nie"},
+{id:13,name:"Bartłomiej Walkowski",status:"chetny",ticket:"wlasny?",payment:"zwrot"},
+{id:14,name:"Adam Borwin",status:"wyszedl",ticket:"brak",payment:"nie"},
+{id:15,name:"Igor Laskowski",status:"wyszedl",ticket:"brak",payment:"nie"},
+{id:16,name:"Kasia Zobel",status:"wyszedl",ticket:"brak",payment:"nie"},
+{id:17,name:"Oliwia Jaworska",status:"usuniety",ticket:"brak",payment:"nie"},
+{id:18,name:"Piotr Buczma",status:"usuniety",ticket:"brak",payment:"nie"},
+{id:19,name:"Julka Zawitaj",status:"usuniety",ticket:"brak",payment:"nie"},
+{id:20,name:"Miłosz Kraus",status:"wyszedl",ticket:"brak",payment:"nie"},
+{id:21,name:"Martyna Hypka",status:"wyszedl",ticket:"brak",payment:"nie"}];
+const BASE_ACTIVITIES=[{id:"winnica",title:"Wycieczka do winnicy"},{id:"naddniestrze",title:"Wycieczka do Naddniestrza"}];
+const LODGINGS=[
+{name:"ERA RENT Apartments",note:"Propozycja Pauli"},
+{name:"ERA RENT Residence",note:"Propozycja Pauli"},
+{name:"Dendro House",note:"Propozycja Pauli"},
+{name:"Zarea Hotel",note:"Propozycja Pauli"},
+{name:"Equator Hotel",note:"Tańszy, niższy standard, centrum Kiszyniowa"}];
+const KEY="moldawia2027-v1";
+let state=JSON.parse(localStorage.getItem(KEY)||"{}");
+state.decl=state.decl||{};state.sleep=state.sleep||{};state.votes=state.votes||{};state.extra=state.extra||[];state.who=state.who||"";
+const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+const activities=()=>BASE_ACTIVITIES.concat(state.extra);
+const active=PARTICIPANTS.filter(p=>p.status==="jedzie"||p.status==="chetny");
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function badges(p){
+ let b="";
+ if(p.ticket==="grupowy")b+='<span class="badge ok">🎫 bilet grupowy</span>';
+ else if(p.ticket==="wlasny")b+='<span class="badge ok">🎫 bilet własny</span>';
+ else if(p.ticket==="wlasny?")b+='<span class="badge warn">🎫 bilet do potwierdzenia</span>';
+ else b+='<span class="badge warn">🎫 brak biletu</span>';
+ if(p.payment==="zaplacil")b+='<span class="badge ok">💸 wpłacone</span>';
+ else if(p.payment==="zwrot")b+='<span class="badge info">↩️ zwrot wysłany</span>';
+ const s=state.sleep[p.id];
+ if(s==="z_nami")b+='<span class="badge info">🛏️ śpi z ekipą</span>';
+ if(s==="osobno")b+='<span class="badge info">🚪 śpi osobno</span>';
+ return b;
+}
+function render(){
+ const going=PARTICIPANTS.filter(p=>p.status==="jedzie");
+ const maybe=PARTICIPANTS.filter(p=>p.status==="chetny");
+ const not=PARTICIPANTS.filter(p=>p.status!=="jedzie"&&p.status!=="chetny");
+ const sleepTeam=active.filter(p=>state.sleep[p.id]==="z_nami").length;
+ $("stats").innerHTML=
+  `<div class="stat"><b>${going.length}</b><span>jedzie z biletem</span></div>
+   <div class="stat"><b>${maybe.length}</b><span>chętnych bez potwierdzenia</span></div>
+   <div class="stat"><b>${sleepTeam}</b><span>śpi z ekipą (u Ciebie)</span></div>
+   <div class="stat"><b>4.01</b><span>termin deklaracji</span></div>`;
+ $("going").innerHTML=going.map(p=>`<div class="person"><span>${esc(p.name)}</span><span class="row">${badges(p)}</span></div>`).join("");
+ $("maybe").innerHTML=maybe.map(p=>`<div class="person"><span>${esc(p.name)}</span><span class="row">${badges(p)}</span></div>`).join("");
+ $("notGoing").textContent=not.map(p=>p.name).join(" · ");
+ $("activities").innerHTML=activities().map(a=>{
+   const yes=active.filter(p=>(state.decl[p.id]||{})[a.id]==="tak");
+   const no=active.filter(p=>(state.decl[p.id]||{})[a.id]==="nie");
+   return `<div class="card"><b>${esc(a.title)}</b>
+    <div class="row" style="margin-top:6px"><span class="badge ok">✅ tak: ${yes.length}</span><span class="badge warn">❌ nie: ${no.length}</span><span class="badge">❔ brak: ${active.length-yes.length-no.length}</span></div>
+    ${yes.length?`<div class="names">Jadą: ${yes.map(p=>esc(p.name)).join(", ")}</div>`:""}
+    ${no.length?`<div class="names">Nie jadą: ${no.map(p=>esc(p.name)).join(", ")}</div>`:""}</div>`;
+ }).join("");
+ $("lodgings").innerHTML=LODGINGS.map((l,i)=>{
+   const voted=state.who&&state.votes[state.who]===i;
+   return `<div class="card"><div class="person" style="border:none;padding:0"><span><b>${esc(l.name)}</b><br><span class="small">${esc(l.note)}</span></span>
+   <button data-vote="${i}" class="${voted?"on-yes":""}">👍 ${voted?"Twój głos":"Głosuję"}</button></div></div>`;
+ }).join("");
+ document.querySelectorAll("[data-vote]").forEach(btn=>btn.onclick=()=>{
+   if(!state.who){alert("Najpierw wybierz siebie w panelu „Kim jesteś?”");return;}
+   const i=+btn.dataset.vote;
+   state.votes[state.who]=state.votes[state.who]===i?undefined:i;save();render();
+ });
+ renderMine();
+}
+function renderMine(){
+ const who=$("who");who.value=state.who;
+ $("myPanel").style.display=state.who?"block":"none";
+ if(!state.who)return;
+ const me=+state.who;
+ document.querySelectorAll("[data-sleep]").forEach(b=>{
+   b.className=state.sleep[me]===b.dataset.sleep?"on-yes":"";
+   b.onclick=()=>{state.sleep[me]=state.sleep[me]===b.dataset.sleep?undefined:b.dataset.sleep;save();render();};
+ });
+ $("myActivities").innerHTML=activities().map(a=>{
+   const v=(state.decl[me]||{})[a.id];
+   return `<div class="person"><span>${esc(a.title)}</span><span class="row">
+    <button data-act="${esc(a.id)}" data-val="tak" class="${v==="tak"?"on-yes":""}">✅ Tak</button>
+    <button data-act="${esc(a.id)}" data-val="nie" class="${v==="nie"?"on-no":""}">❌ Nie</button></span></div>`;
+ }).join("");
+ document.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>{
+   state.decl[me]=state.decl[me]||{};
+   state.decl[me][b.dataset.act]=state.decl[me][b.dataset.act]===b.dataset.val?undefined:b.dataset.val;
+   save();render();
+ });
+ const total=activities().length+1;
+ const done=(state.sleep[me]?1:0)+activities().filter(a=>(state.decl[me]||{})[a.id]).length;
+ $("prog").style.width=Math.round(done/total*100)+"%";
+ $("progText").textContent=`Zadeklarowano ${done} z ${total}`;
+}
+$("who").innerHTML='<option value="">— wybierz siebie z listy —</option>'+active.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join("");
+$("who").onchange=e=>{state.who=e.target.value;save();render();};
+$("addActivity").onclick=()=>{
+ const t=$("newActivity").value.trim();if(!t)return;
+ state.extra.push({id:"x"+Date.now(),title:t});$("newActivity").value="";save();render();
+};
+$("resetBtn").onclick=()=>{if(!state.who)return;delete state.decl[state.who];delete state.sleep[state.who];delete state.votes[state.who];save();render();};
+$("copyBtn").onclick=async()=>{
+ const me=PARTICIPANTS.find(p=>p.id===+state.who);if(!me)return;
+ const lines=[`Mołdawia 2027 — deklaracje: ${me.name}`];
+ lines.push("Nocleg: "+(state.sleep[me.id]==="z_nami"?"śpię z ekipą":state.sleep[me.id]==="osobno"?"śpię osobno":"brak deklaracji"));
+ activities().forEach(a=>{const v=(state.decl[me.id]||{})[a.id];lines.push(`${a.title}: ${v==="tak"?"TAK":v==="nie"?"NIE":"brak"}`);});
+ if(state.votes[me.id]!==undefined)lines.push("Głos na nocleg: "+LODGINGS[state.votes[me.id]].name);
+ try{await navigator.clipboard.writeText(lines.join("\n"));$("copyMsg").textContent="Skopiowane — wklej na grupę.";}
+ catch(e){$("copyMsg").textContent=lines.join(" | ");}
+};
+render();
+</script>
+</body>
+</html>
