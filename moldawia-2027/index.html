@@ -52,8 +52,7 @@ footer{margin-top:36px;color:var(--muted);font-size:.85rem;text-align:center}
 <div class="notice">✅ Deklaracje z formularza poniżej <b>trafiają do organizatorów</b> (nie zapisują się tylko w Twojej przeglądarce). Wypełnij raz, wyślij i gotowe. Jeśli coś zmienisz, wyślij formularz jeszcze raz — liczy się najnowsza wersja.</div>
 
 <div class="stats">
-<div class="stat"><b>9</b><span>jedzie z biletem</span></div>
-<div class="stat"><b>4</b><span>chętnych bez potwierdzenia biletu</span></div>
+<div class="stat"><b>12</b><span>osób ma już bilet</span></div>
 <div class="stat"><b>4.01</b><span>termin deklaracji</span></div>
 </div>
 
@@ -61,11 +60,13 @@ footer{margin-top:36px;color:var(--muted);font-size:.85rem;text-align:center}
 <div class="card">
 <form id="declForm" action="https://formspree.io/f/xrbnazlv" method="POST">
 <input type="hidden" name="_subject" value="Mołdawia 2027 — deklaracje">
+<input type="hidden" name="subject" value="Mołdawia 2027 — deklaracje">
+<input type="hidden" name="message" id="messageField" value="">
 <input type="hidden" name="wyjazd" value="Mołdawia 2027 (25–28.02.2027)">
 
 <fieldset>
 <legend>Kim jesteś? *</legend>
-<select name="imie_i_nazwisko" required>
+<select name="name" required>
 <option value="">— wybierz siebie z listy —</option>
 <option>Michał Bączkiewicz</option>
 <option>Paula Anna Hamrol</option>
@@ -124,31 +125,6 @@ footer{margin-top:36px;color:var(--muted);font-size:.85rem;text-align:center}
 </form>
 </div>
 
-<h2>Kto jedzie</h2>
-<div class="card">
-<div class="person"><span>Michał Bączkiewicz</span><span><span class="badge ok">🎫 bilet grupowy</span> <span class="badge ok">💸 wpłacone</span></span></div>
-<div class="person"><span>Paula Anna Hamrol</span><span><span class="badge ok">🎫 bilet grupowy</span> <span class="badge ok">💸 wpłacone</span></span></div>
-<div class="person"><span>Joanna Kuźniewska</span><span><span class="badge ok">🎫 bilet grupowy</span> <span class="badge ok">💸 wpłacone</span></span></div>
-<div class="person"><span>Jan Mikstacki</span><span><span class="badge ok">🎫 bilet grupowy</span> <span class="badge ok">💸 wpłacone</span></span></div>
-<div class="person"><span>Wiktoria Braeuer</span><span><span class="badge ok">🎫 bilet grupowy</span> <span class="badge ok">💸 wpłacone</span></span></div>
-<div class="person"><span>Jan Joachimiak</span><span><span class="badge ok">🎫 bilet grupowy</span> <span class="badge ok">💸 wpłacone</span></span></div>
-<div class="person"><span>Joanna Michalska</span><span><span class="badge ok">🎫 bilet grupowy</span> <span class="badge ok">💸 wpłacone</span></span></div>
-<div class="person"><span>Weronika Makowiecka</span><span class="badge ok">🎫 bilet własny</span></div>
-<div class="person"><span>Krzysztof Klincewicz</span><span class="badge ok">🎫 bilet własny</span></div>
-</div>
-
-<h2>Chętni — bilet do potwierdzenia</h2>
-<div class="card">
-<div class="person"><span>Mikołaj Graczyk</span><span class="badge warn">🎫 brak biletu</span></div>
-<div class="person"><span>Wojtek Jankowiak</span><span class="badge warn">🎫 bilet do potwierdzenia</span></div>
-<div class="person"><span>Dominika Kaczmarek</span><span class="badge warn">🎫 bilet do potwierdzenia</span></div>
-<div class="person"><span>Bartłomiej Walkowski</span><span><span class="badge warn">🎫 bilet do potwierdzenia</span> <span class="badge info">↩️ zwrot wysłany</span></span></div>
-<div class="small" style="margin-top:8px">Kto dokupuje bilet, zaznacza to w formularzu deklaracji do 4 stycznia.</div>
-</div>
-
-<h2>Nie jadą</h2>
-<div class="card"><div class="names" style="font-size:.95rem">Adam Borwin · Igor Laskowski · Kasia Zobel · Oliwia Jaworska · Piotr Buczma · Julka Zawitaj · Miłosz Kraus · Martyna Hypka</div></div>
-
 <footer>Tablica organizacyjna wyjazdu · deklaracje przez formularz do organizatorów · aktualizowana przez organizatorów</footer>
 </div>
 
@@ -158,6 +134,17 @@ const btn=document.getElementById('sendBtn');
 const msg=document.getElementById('formMsg');
 form.addEventListener('submit',async e=>{
   e.preventDefault();
+  const fd0=new FormData(form);
+  document.getElementById('messageField').value=[
+    'Mołdawia 2027 — deklaracje',
+    'Osoba: '+(fd0.get('name')||''),
+    'Nocleg: '+(fd0.get('nocleg')||''),
+    'Winnica: '+(fd0.get('winnica')||''),
+    'Naddniestrze: '+(fd0.get('naddniestrze')||''),
+    'Głos na nocleg: '+(fd0.get('glos_na_nocleg')||''),
+    'Dokupuje bilet: '+(fd0.get('dokupuje_bilet')?'TAK':'NIE'),
+    'Uwagi: '+(fd0.get('uwagi')||'-')
+  ].join('\n');
   btn.disabled=true;btn.textContent='Wysyłanie…';msg.className='';msg.textContent='';
   try{
     const res=await fetch(form.action,{
