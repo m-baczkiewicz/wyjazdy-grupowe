@@ -1,4 +1,4 @@
--- Wyjazdy grupowe — osobne tabele deklaracji (NIE rusza tabel getagris).
+-- Wyjazdy grupowe — osobne tabele deklaracji.
 -- Uruchom w OSOBNYM projekcie Supabase (zalecane) albo w istniejącym:
 -- Dashboard -> SQL Editor -> wklej -> Run.
 -- Po uruchomieniu strona może czytać/pisać deklaracje przez REST
